@@ -6,10 +6,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     if (method === 'GET') {
         const { page = '1', limit = '12', category, brand, search, sort } = req.query;
-        const pageNumber = Number(page);
-        const take = Number(limit);
+        const pageNumber = Math.max(1, Number(page) || 1);
+        const take = Math.min(48, Math.max(1, Number(limit) || 12));
         const skip = (pageNumber - 1) * take;
-        const filters: any = {};
+        const filters: {
+            category?: { slug: string };
+            brand?: { slug: string };
+            OR?: Array<Record<string, { contains: string; mode: 'insensitive' }>>;
+        } = {};
 
         if (category) filters.category = { slug: String(category) };
         if (brand) filters.brand = { slug: String(brand) };
@@ -21,7 +25,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             ];
         }
 
-        const orderBy: any = { createdAt: 'desc' };
+        const orderBy: { createdAt?: 'desc'; price?: 'asc' | 'desc'; rating?: 'desc' } = { createdAt: 'desc' };
         if (sort === 'price_asc') orderBy.price = 'asc';
         if (sort === 'price_desc') orderBy.price = 'desc';
         if (sort === 'rating') orderBy.rating = 'desc';
@@ -44,5 +48,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(201).json({ error: 'Create product from admin endpoint' });
     }
 
+    res.setHeader('Allow', 'GET');
     return res.status(405).json({ error: 'Method not allowed' });
 }
