@@ -32,13 +32,14 @@ export default function ProductDetailsPage({ params }: { params: { id: string } 
         setAdding(true);
         setCartStatus('');
         try {
-            const response = await fetch('/api/cart/items', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ productId: product.id, quantity: 1 }),
-            });
-            const body = await response.json().catch(() => null);
-            if (!response.ok) throw new Error(body?.error ?? 'Unable to add product to cart');
+            const key = 'vandor-cart';
+            const current = JSON.parse(localStorage.getItem(key) ?? '[]') as Array<{ id: string; name: string; price: number; image: string; quantity: number }>;
+            const existing = current.find((item) => item.id === product.id);
+            const next = existing
+                ? current.map((item) => item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item)
+                : [...current, { id: product.id, name: product.name, price: product.discountPrice ?? product.price, image: image, quantity: 1 }];
+            localStorage.setItem(key, JSON.stringify(next));
+            window.dispatchEvent(new Event('vandor-cart-updated'));
             setCartStatus('Added to cart');
         } catch (requestError) {
             setCartStatus(requestError instanceof Error ? requestError.message : 'Unable to add product to cart');

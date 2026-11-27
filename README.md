@@ -1,339 +1,110 @@
-# 🛍️ Premium E-Commerce Platform
+# Vandor Luxe Market
 
-A modern and responsive e-commerce web application built with **Next.js, React, TypeScript, and Tailwind CSS**.
+A professional, responsive e-commerce storefront built with Next.js, React, TypeScript, Tailwind CSS, Prisma, PostgreSQL, and Zod.
 
-This project focuses on building a clean, scalable, and user-friendly shopping experience while working with modern frontend technologies and a structured application architecture.
+## Features
 
-## ✨ Features
+- Premium responsive storefront and product catalog
+- Live product search, sorting, filtering, and pagination
+- Product detail pages and stock information
+- Persistent shopping cart with quantity controls
+- Guided demo checkout flow
+- Authentication APIs for registration, login, and logout
+- Protected cart APIs with server-side stock validation
+- Prisma/PostgreSQL data model for users, products, orders, payments, reviews, coupons, and wishlists
+- Graceful catalog demo mode when no database is configured
+- Accessible controls, loading states, empty states, and mobile navigation
 
-* Modern and responsive user interface
-* Product browsing experience
-* Clean and user-friendly shopping interface
-* Responsive design for different screen sizes
-* Type-safe development with TypeScript
-* Structured and scalable project organization
-* Database integration using Prisma
-* Modern styling with Tailwind CSS
+## Tech Stack
 
-## 🛠️ Tech Stack
+- Next.js 14
+- React 18
+- TypeScript
+- Tailwind CSS
+- Prisma 5
+- PostgreSQL
+- Zod
+- bcryptjs and JSON Web Tokens
+- Framer Motion
 
-* **Next.js**
-* **React**
-* **TypeScript**
-* **Tailwind CSS**
-* **Prisma**
-* **PostgreSQL**
-* **Zod**
-* **ESLint**
+## Getting Started
 
-## 📁 Project Structure
+### Requirements
 
-```text
-E-Commerce_Web/
-├── prisma/
-├── src/
-├── .eslintrc.json
-├── .gitignore
-├── next.config.mjs
-├── package.json
-├── package-lock.json
-├── postcss.config.js
-├── tailwind.config.js
-├── tsconfig.json
-└── README.md
-```
+- Node.js 18 or newer
+- npm
+- PostgreSQL for database-backed features
 
-## 🚀 Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/aartiagnihotri914902-png/E-Commerce_Web.git
-```
-
-### 2. Navigate to the project
-
-```bash
-cd E-Commerce_Web
-```
-
-### 3. Install dependencies
+### Installation
 
 ```bash
 npm install
+cp .env.example .env
 ```
 
-### 4. Start the development server
+Set `DATABASE_URL` and `JWT_SECRET` in `.env`. Generate a strong JWT secret with:
 
 ```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Initialize Prisma:
+
+```bash
+npx prisma generate
+npx prisma db push
+npm run prisma:seed
 npm run dev
 ```
 
-Then open:
+Open `http://localhost:3000`.
+
+## Available Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Create a production build |
+| `npm start` | Start the production server |
+| `npm run lint` | Run Next.js ESLint |
+| `npm test` | Run Jest tests |
+| `npm run prisma:generate` | Generate the Prisma client |
+| `npm run prisma:migrate` | Create and apply a development migration |
+| `npm run prisma:seed` | Seed the demo admin account and categories |
+
+## Project Structure
 
 ```text
-http://localhost:3000
+src/
+  app/                  Next.js App Router pages
+  components/           Shared storefront components
+  data/                 Local demo catalog data
+  lib/                  Authentication, Prisma, API, and validation helpers
+  pages/api/            REST API routes
+prisma/
+  schema.prisma         Database models and relations
+  seed.ts               Development seed script
 ```
 
-## 🎯 Project Goal
+## Demo Mode
 
-The goal of this project is to build a practical e-commerce application while gaining hands-on experience with modern web development, TypeScript, database integration, responsive UI development, and project organization.
+The storefront includes a built-in product catalog and can run without PostgreSQL. Database-backed authentication and server-side cart APIs require a valid `DATABASE_URL` and `JWT_SECRET`.
 
-## 📚 What I Learned
+The default demo admin account created by the seed script is:
 
-Through this project, I am gaining practical experience in:
+- Email: `admin@vandor.local`
+- Password: `ChangeMe123!`
 
-* Building applications with Next.js and React
-* Working with TypeScript
-* Creating responsive interfaces with Tailwind CSS
-* Structuring a modern web application
-* Working with Prisma and databases
-* Using Git and GitHub for version control
-* Debugging and improving a real-world project
+Change or remove the demo credentials before deploying.
 
-## 🔮 Future Improvements
+## Deployment
 
-Planned improvements may include:
+Set `DATABASE_URL`, `JWT_SECRET`, and `APP_URL` as environment variables. Run `npx prisma generate` and `npx prisma db push` or apply migrations during deployment, then run `npm run build`.
 
-* Further UI/UX improvements
-* Additional product functionality
-* Improved validation and error handling
-* Performance optimization
-* Additional testing
-* Deployment and production improvements
+## Security
 
-## 👩‍💻 Author
-
-**Aarti Agnihotri**
-
-This project is part of my journey in learning software development and building practical projects with modern technologies.
-
----
-
-⭐ If you find this project useful, feel free to explore the repository and follow my development journey.
-# 🛍️ Premium E-Commerce Platform
-
-A modern and responsive e-commerce web application built with **Next.js, React, TypeScript, and Tailwind CSS**.
-
-This project focuses on building a clean, scalable, and user-friendly shopping experience while working with modern frontend technologies and a structured application architecture.
-
-## ✨ Features
-
-* Modern and responsive user interface
-* Product browsing experience
-* Clean and user-friendly shopping interface
-* Responsive design for different screen sizes
-* Type-safe development with TypeScript
-* Structured and scalable project organization
-* Database integration using Prisma
-* Modern styling with Tailwind CSS
-
-## 🛠️ Tech Stack
-
-* **Next.js**
-* **React**
-* **TypeScript**
-* **Tailwind CSS**
-* **Prisma**
-* **PostgreSQL**
-* **Zod**
-* **ESLint**
-
-## 📁 Project Structure
-
-```text
-E-Commerce_Web/
-├── prisma/
-├── src/
-├── .eslintrc.json
-├── .gitignore
-├── next.config.mjs
-├── package.json
-├── package-lock.json
-├── postcss.config.js
-├── tailwind.config.js
-├── tsconfig.json
-└── README.md
-```
-
-## 🚀 Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/aartiagnihotri914902-png/E-Commerce_Web.git
-```
-
-### 2. Navigate to the project
-
-```bash
-cd E-Commerce_Web
-```
-
-### 3. Install dependencies
-
-```bash
-npm install
-```
-
-### 4. Start the development server
-
-```bash
-npm run dev
-```
-
-Then open:
-
-```text
-http://localhost:3000
-```
-
-## 🎯 Project Goal
-
-The goal of this project is to build a practical e-commerce application while gaining hands-on experience with modern web development, TypeScript, database integration, responsive UI development, and project organization.
-
-## 📚 What I Learned
-
-Through this project, I am gaining practical experience in:
-
-* Building applications with Next.js and React
-* Working with TypeScript
-* Creating responsive interfaces with Tailwind CSS
-* Structuring a modern web application
-* Working with Prisma and databases
-* Using Git and GitHub for version control
-* Debugging and improving a real-world project
-
-## 🔮 Future Improvements
-
-Planned improvements may include:
-
-* Further UI/UX improvements
-* Additional product functionality
-* Improved validation and error handling
-* Performance optimization
-* Additional testing
-* Deployment and production improvements
-
-## 👩‍💻 Author
-
-**Aarti Agnihotri**
-
-This project is part of my journey in learning software development and building practical projects with modern technologies.
-
----
-
-⭐ If you find this project useful, feel free to explore the repository and follow my development journey.
-# 🛍️ Premium E-Commerce Platform
-
-A modern and responsive e-commerce web application built with **Next.js, React, TypeScript, and Tailwind CSS**.
-
-This project focuses on building a clean, scalable, and user-friendly shopping experience while working with modern frontend technologies and a structured application architecture.
-
-## ✨ Features
-
-* Modern and responsive user interface
-* Product browsing experience
-* Clean and user-friendly shopping interface
-* Responsive design for different screen sizes
-* Type-safe development with TypeScript
-* Structured and scalable project organization
-* Database integration using Prisma
-* Modern styling with Tailwind CSS
-
-## 🛠️ Tech Stack
-
-* **Next.js**
-* **React**
-* **TypeScript**
-* **Tailwind CSS**
-* **Prisma**
-* **PostgreSQL**
-* **Zod**
-* **ESLint**
-
-## 📁 Project Structure
-
-```text
-E-Commerce_Web/
-├── prisma/
-├── src/
-├── .eslintrc.json
-├── .gitignore
-├── next.config.mjs
-├── package.json
-├── package-lock.json
-├── postcss.config.js
-├── tailwind.config.js
-├── tsconfig.json
-└── README.md
-```
-
-## 🚀 Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/aartiagnihotri914902-png/E-Commerce_Web.git
-```
-
-### 2. Navigate to the project
-
-```bash
-cd E-Commerce_Web
-```
-
-### 3. Install dependencies
-
-```bash
-npm install
-```
-
-### 4. Start the development server
-
-```bash
-npm run dev
-```
-
-Then open:
-
-```text
-http://localhost:3000
-```
-
-## 🎯 Project Goal
-
-The goal of this project is to build a practical e-commerce application while gaining hands-on experience with modern web development, TypeScript, database integration, responsive UI development, and project organization.
-
-## 📚 What I Learned
-
-Through this project, I am gaining practical experience in:
-
-* Building applications with Next.js and React
-* Working with TypeScript
-* Creating responsive interfaces with Tailwind CSS
-* Structuring a modern web application
-* Working with Prisma and databases
-* Using Git and GitHub for version control
-* Debugging and improving a real-world project
-
-## 🔮 Future Improvements
-
-Planned improvements may include:
-
-* Further UI/UX improvements
-* Additional product functionality
-* Improved validation and error handling
-* Performance optimization
-* Additional testing
-* Deployment and production improvements
-
-## 👩‍💻 Author
-
-**Aarti Agnihotri**
-
-This project is part of my journey in learning software development and building practical projects with modern technologies.
-
----
-
-⭐ If you find this project useful, feel free to explore the repository and follow my development journey.
+- Never commit `.env` or real credentials
+- Use a unique random `JWT_SECRET` in production
+- Set HTTPS in production and keep authentication cookies secure
+- Replace demo checkout with a verified Stripe or payment-provider workflow
+- Apply production database backup and monitoring policies

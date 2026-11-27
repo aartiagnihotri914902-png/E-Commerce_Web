@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { prisma } from '@/lib/prisma';
+import { catalogProducts } from '@/data/catalog';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     const { method } = req;
@@ -30,16 +31,39 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (sort === 'price_desc') orderBy.price = 'desc';
         if (sort === 'rating') orderBy.rating = 'desc';
 
-        const [products, total] = await Promise.all([
-            prisma.product.findMany({
-                where: filters,
-                include: { images: true, brand: true, category: true },
-                orderBy,
-                skip,
-                take,
-            }),
-            prisma.product.count({ where: filters }),
-        ]);
+        let products: typeof catalogProducts = [];
+        let total = 0;
+
+        try {
+            const [databaseProducts, databaseTotal] = await Promise.all([
+                prisma.product.findMany({
+                    where: filters,
+                    include: { images: true, brand: true, category: true },
+                    orderBy,
+                    skip,
+                    take,
+                }),
+                prisma.product.count({ where: filters }),
+            ]);
+            products = databaseProducts as typeof catalogProducts;
+            total = databaseTotal;
+        } catch {
+            const searchTerm = search ? String(search).toLowerCase() : '';
+            const categoryFilter = category ? String(category).toLowerCase() : '';
+            const brandFilter = brand ? String(brand).toLowerCase() : '';
+            let demoProducts = catalogProducts.filter((product) =>
+                (!searchTerm || `${product.name} ${product.description}`.toLowerCase().includes(searchTerm)) &&
+                (!categoryFilter || product.category.slug === categoryFilter) &&
+                (!brandFilter || product.brand?.slug === brandFilter),
+            );
+
+            if (sort === 'price_asc') demoProducts = [...demoProducts].sort((a, b) => (a.discountPrice ?? a.price) - (b.discountPrice ?? b.price));
+            if (sort === 'price_desc') demoProducts = [...demoProducts].sort((a, b) => (b.discountPrice ?? b.price) - (a.discountPrice ?? a.price));
+            if (sort === 'rating') demoProducts = [...demoProducts].sort((a, b) => b.rating - a.rating);
+
+            total = demoProducts.length;
+            products = demoProducts.slice(skip, skip + take);
+        }
 
         return res.json({ data: products, total, page: pageNumber, limit: take });
     }
