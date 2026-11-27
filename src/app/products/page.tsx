@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useCallback, useEffect, useState } from 'react';
 import { getProducts, Product } from '@/lib/api';
 
@@ -20,7 +21,7 @@ function ProductCard({ product }: { product: Product }) {
             className="group overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-4 shadow-soft transition hover:-translate-y-1 hover:border-brand-300 hover:shadow-glow dark:border-slate-800 dark:bg-slate-900"
         >
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.75rem] bg-slate-100 dark:bg-slate-800">
-                <img src={image} alt={product.images[0]?.altText ?? product.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                <Image src={image} alt={product.images[0]?.altText ?? product.name} fill sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw" unoptimized className="object-cover transition duration-500 group-hover:scale-105" />
                 {product.discountPrice && <span className="absolute left-3 top-3 rounded-full bg-brand-600 px-3 py-1 text-xs font-semibold text-white">Sale</span>}
             </div>
             <div className="mt-4">

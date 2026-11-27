@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { prisma } from './prisma';
 
-const JWT_SECRET = process.env.JWT_SECRET ?? 'change-me';
+const JWT_SECRET = process.env.JWT_SECRET ?? (process.env.NODE_ENV === 'production' ? '' : 'change-me');
 const TOKEN_EXPIRES_IN = '7d';
 
 export async function hashPassword(password: string) {
@@ -14,6 +14,7 @@ export async function verifyPassword(password: string, hash: string) {
 }
 
 export function signToken(payload: object) {
+    if (!JWT_SECRET) throw new Error('JWT_SECRET must be configured in production');
     return jwt.sign(payload, JWT_SECRET, { expiresIn: TOKEN_EXPIRES_IN });
 }
 

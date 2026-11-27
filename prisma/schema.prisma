@@ -20,6 +20,8 @@ model User {
   orders        Order[]
   reviews       Review[]
   notifications Notification[]
+  searchHistory SearchHistory[]
+  couponUsages  CouponUsage[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 }
@@ -45,6 +47,8 @@ model Address {
   country     String
   phone       String
   isDefault   Boolean  @default(false)
+  shippingOrders Order[] @relation("ShippingAddress")
+  billingOrders  Order[] @relation("BillingAddress")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -119,6 +123,8 @@ model ProductVariant {
   discountPrice Int?
   stock       Int
   attributes  Json
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -174,9 +180,9 @@ model Order {
   orderNumber    String      @unique
   user           User        @relation(fields: [userId], references: [id])
   userId         String
-  shippingAddress Address    @relation(fields: [shippingAddressId], references: [id])
+  shippingAddress Address    @relation("ShippingAddress", fields: [shippingAddressId], references: [id])
   shippingAddressId String
-  billingAddress  Address?   @relation(fields: [billingAddressId], references: [id])
+  billingAddress  Address?   @relation("BillingAddress", fields: [billingAddressId], references: [id])
   billingAddressId String?
   status         OrderStatus @default(PENDING)
   subtotal       Int
@@ -185,9 +191,10 @@ model Order {
   discount       Int
   total          Int
   paymentStatus  PaymentStatus @default(PENDING)
-  payment        Payment?    @relation(fields: [paymentId], references: [id])
-  paymentId      String?
+  payment        Payment?    @relation("OrderPayment", fields: [paymentId], references: [id])
+  paymentId      String?     @unique
   items          OrderItem[]
+  couponUsages   CouponUsage[]
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 }
@@ -227,8 +234,7 @@ model OrderItem {
 
 model Payment {
   id             String      @id @default(cuid())
-  order          Order?      @relation(fields: [orderId], references: [id])
-  orderId        String?
+  order          Order?      @relation("OrderPayment")
   provider       String
   providerId     String      @unique
   amount         Int

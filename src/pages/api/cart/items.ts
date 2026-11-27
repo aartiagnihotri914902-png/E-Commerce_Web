@@ -23,12 +23,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         if (!product) return res.status(404).json({ error: 'Product not found' });
 
         const variant = variantId ? await prisma.productVariant.findUnique({ where: { id: variantId } }) : null;
+        if (variantId && (!variant || variant.productId !== productId)) {
+            return res.status(404).json({ error: 'Product variant not found' });
+        }
         const availableStock = variant ? variant.stock : product.stock;
-        if (quantity > availableStock) return res.status(400).json({ error: 'Insufficient stock' });
-
         const existingItem = await prisma.cartItem.findFirst({
             where: { cartId: cart.id, productId, variantId },
         });
+        const requestedQuantity = (existingItem?.quantity ?? 0) + quantity;
+        if (requestedQuantity > availableStock) return res.status(400).json({ error: 'Insufficient stock' });
 
         const item = existingItem
             ? await prisma.cartItem.update({

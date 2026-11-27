@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 const featuredProducts = [
@@ -38,9 +39,9 @@ export default function HomePage() {
                             <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7 }} className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-slate-100 p-8 shadow-soft dark:border-slate-800 dark:bg-slate-900">
                                 <div className="absolute inset-0 bg-gradient-to-br from-transparent via-brand-100/50 to-transparent opacity-70"></div>
                                 <div className="relative grid gap-4 sm:grid-cols-2">
-                                    {featuredProducts.map((product, index) => (
+                                    {featuredProducts.map((product) => (
                                         <div key={product.id} className="group overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-soft dark:border-slate-800 dark:bg-slate-950">
-                                            <img src={product.image} alt={product.title} className="h-40 w-full object-cover transition duration-500 group-hover:scale-105" />
+                                            <Image src={product.image} alt={product.title} width={320} height={160} className="h-40 w-full object-cover transition duration-500 group-hover:scale-105" />
                                             <div className="mt-4">
                                                 <p className="text-sm uppercase tracking-[0.2em] text-slate-500 dark:text-slate-400">Featured</p>
                                                 <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-white">{product.title}</h3>

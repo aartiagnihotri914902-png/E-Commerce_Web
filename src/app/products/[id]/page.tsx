@@ -1,12 +1,15 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Product } from '@/lib/api';
 
 export default function ProductDetailsPage({ params }: { params: { id: string } }) {
     const [product, setProduct] = useState<Product | null>(null);
     const [error, setError] = useState('');
+    const [cartStatus, setCartStatus] = useState('');
+    const [adding, setAdding] = useState(false);
 
     useEffect(() => {
         fetch(`/api/products/${params.id}`)
@@ -24,10 +27,30 @@ export default function ProductDetailsPage({ params }: { params: { id: string } 
     const image = product.images[0]?.url ?? '/images/placeholder.jpg';
     const price = product.discountPrice ?? product.price;
 
+    async function addToCart() {
+        if (!product) return;
+        setAdding(true);
+        setCartStatus('');
+        try {
+            const response = await fetch('/api/cart/items', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId: product.id, quantity: 1 }),
+            });
+            const body = await response.json().catch(() => null);
+            if (!response.ok) throw new Error(body?.error ?? 'Unable to add product to cart');
+            setCartStatus('Added to cart');
+        } catch (requestError) {
+            setCartStatus(requestError instanceof Error ? requestError.message : 'Unable to add product to cart');
+        } finally {
+            setAdding(false);
+        }
+    }
+
     return (
         <main className="min-h-screen bg-slate-50 px-4 py-10 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-6 lg:px-8">
             <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
-                <div className="overflow-hidden rounded-[2rem] bg-slate-100 dark:bg-slate-900"><img src={image} alt={product.name} className="h-full min-h-[24rem] w-full object-cover" /></div>
+                <div className="relative min-h-[24rem] overflow-hidden rounded-[2rem] bg-slate-100 dark:bg-slate-900"><Image src={image} alt={product.name} fill sizes="(max-width: 1024px) 100vw, 50vw" unoptimized className="object-cover" /></div>
                 <div className="flex flex-col justify-center">
                     <Link href="/products" className="mb-8 text-sm font-semibold text-brand-600">← Back to catalog</Link>
                     <p className="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">{product.brand?.name ?? product.category.name}</p>
@@ -35,7 +58,8 @@ export default function ProductDetailsPage({ params }: { params: { id: string } 
                     <p className="mt-5 text-3xl font-semibold text-brand-600">{new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(price / 100)}</p>
                     <p className="mt-6 text-base leading-8 text-slate-600 dark:text-slate-300">{product.shortDescription}</p>
                     <div className="mt-6 flex items-center gap-4 text-sm text-slate-500">★ {product.rating.toFixed(1)} · {product.totalReviews} reviews · {product.stock > 0 ? 'In stock' : 'Out of stock'}</div>
-                    <button disabled={product.stock < 1} className="mt-8 rounded-full bg-brand-600 px-6 py-4 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">Add to cart</button>
+                    <button onClick={addToCart} disabled={product.stock < 1 || adding} className="mt-8 rounded-full bg-brand-600 px-6 py-4 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50">{adding ? 'Adding...' : 'Add to cart'}</button>
+                    {cartStatus && <p role="status" className="mt-3 text-sm text-slate-600 dark:text-slate-300">{cartStatus}</p>}
                 </div>
             </div>
         </main>
